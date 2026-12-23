@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de Milhas · Matêus Samora</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../favicon-180.png">
+<meta name="description" content="Responda 3 perguntas e descubra quantas milhas os seus gastos poderiam ter gerado.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Quantas milhas você deixou de ganhar?">
+<meta property="og:description" content="Responda 3 perguntas e descubra em menos de 1 minuto.">
+<meta property="og:image" content="https://joaopedrotome-max.github.io/formulario-mentoria/banner.jpg">
+<meta property="og:url" content="https://joaopedrotome-max.github.io/formulario-mentoria/calculadora/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0A1324;--bg2:#0F1D36;--card:rgba(255,255,255,.04);--line:rgba(255,255,255,.10);
+    --text:#F3F5F9;--soft:#C9D1E0;--muted:#9AA6BC;--gold:#E2B65F;--gold2:#F3D28E;--danger:#FF7B7B}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{min-height:100vh;min-height:100dvh;color:var(--text);
+    font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:linear-gradient(180deg,var(--bg),var(--bg2));background-attachment:fixed;-webkit-font-smoothing:antialiased}
+  .progress{position:fixed;inset:0 0 auto 0;height:5px;background:rgba(255,255,255,.07);z-index:20}
+  .progress div{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .4s}
+  header{display:flex;justify-content:space-between;align-items:center;max-width:640px;margin:0 auto;padding:22px 16px 0}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px;color:var(--muted)}
+  .brand img{width:32px;height:32px;border-radius:50%;object-fit:cover;border:1.5px solid var(--gold)}
+  .counter{font-size:13px;color:var(--muted)}
+  main{max-width:640px;margin:0 auto;padding:36px 16px 48px}
+  .step{animation:in .35s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes in{from{opacity:0;transform:translateY(16px)}}
+  .banner{display:block;width:100%;height:auto;aspect-ratio:1200/299;margin-bottom:28px;border-radius:14px;border:1px solid rgba(226,182,95,.28)}
+  h1{font-size:clamp(28px,6vw,40px);line-height:1.15;font-weight:800;letter-spacing:-.02em;margin-bottom:16px;text-wrap:balance}
+  h2{font-size:clamp(22px,4.6vw,30px);line-height:1.25;font-weight:700;letter-spacing:-.01em;outline:none}
+  p{color:var(--soft);font-size:16px;line-height:1.6}
+  .hint{color:var(--muted);font-size:15px;margin-top:10px}
+  .options{display:grid;gap:10px;margin-top:26px}
+  .opt{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;text-align:left;cursor:pointer;color:var(--text);
+    background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 16px;font:inherit;font-size:16px;transition:border-color .15s,background .15s}
+  .opt:hover{border-color:rgba(226,182,95,.55)}
+  .opt.selected{border-color:var(--gold);background:rgba(226,182,95,.12)}
+  .opt b{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:8px;font-size:12px;border:1px solid var(--line);color:var(--muted)}
+  .opt.selected b{background:var(--gold);border-color:var(--gold);color:var(--bg)}
+  .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;margin-top:26px;padding:14px 24px;border:none;border-radius:12px;
+    cursor:pointer;font:inherit;font-weight:700;font-size:17px;text-align:center;text-decoration:none;color:#1A1405;background:linear-gradient(135deg,var(--gold),var(--gold2))}
+  .btn:hover{filter:brightness(1.06)} .btn:disabled{opacity:.6;cursor:wait}
+  .link{display:block;margin:18px auto 0;padding:10px;background:none;border:none;cursor:pointer;color:var(--muted);font:inherit;font-size:15px;
+    text-align:center;text-decoration:underline;text-underline-offset:4px}
+  .back{margin:18px 0 0 -10px}
+  :focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+  h2:focus-visible{outline:none}
+  label{display:block;margin-top:22px;font-size:14px;font-weight:600;color:var(--soft)}
+  input{width:100%;margin-top:8px;padding:15px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:18px}
+  input::placeholder{color:rgba(154,166,188,.6)}
+  .error{color:var(--danger);font-size:14px;margin-top:8px}
+  .error:empty{display:none}
+  .legal{font-size:13px;color:var(--muted);margin-top:14px}
+  .miles{font-size:clamp(44px,13vw,76px);font-weight:800;line-height:1.05;letter-spacing:-.03em;color:var(--gold2);margin:10px 0 4px}
+  .worth{font-size:18px;margin-top:14px} .worth strong{color:var(--text);font-size:22px;white-space:nowrap}
+  .rows{margin:28px 0;border-top:1px solid var(--line)}
+  .rows div{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);font-size:15px;color:var(--soft)}
+  .rows b{color:var(--text);white-space:nowrap}
+  .next{font-size:20px;font-weight:700;color:var(--text);margin:30px 0 8px}
+  @media (max-width:560px){main{padding-top:26px}.banner{margin-bottom:20px}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="progress" aria-hidden="true"><div id="bar"></div></div>
+<header>
+  <div class="brand"><img src="foto.jpg" alt="">Matêus Samora</div>
+  <div class="counter" id="counter"></div>
+</header>
+<main id="stage"></main>
+
+<script>
+/* ===================== CONFIGURAÇÃO ===================== */
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwBTUZKdzz37thv2MXBlX6YepYpFkYzHfyj5dEFcF9YRVOVpkixkctEhzc_BGf8UCYG/exec";
+const LINK_MENTORIA = "../";   // formulário, no mesmo site da calculadora
+const LINK_CALCULADORA = location.origin + location.pathname.replace(/index\.html$/, "");
+
+const DOLAR = 5.5;            // R$ por dólar
+const PONTOS_POR_DOLAR = 4;   // cartão
+const PONTOS_POR_REAL = 5;    // compras (celular e casa)
+const BONUS = 1.9;            // transferência com 90% de bônus
+const MILHEIRO = 18.5;        // R$ por mil milhas
+
+// "valor" = quanto a conta considera em cada faixa: o meio da faixa.
+// Nas faixas abertas ("Acima de"), o piso; no celular, R$ 12 mil, como no exemplo do João.
+const PERGUNTAS = [
+  { id:"gasto", titulo:"Quanto você gasta por mês no cartão?", rotulo:"Cartão, em 12 meses", opcoes:[
+    ["Menos de R$ 5 mil", 2500], ["Entre R$ 5 mil e R$ 10 mil", 7500], ["Entre R$ 10 mil e R$ 20 mil", 15000],
+    ["Entre R$ 20 mil e R$ 30 mil", 25000], ["Acima de R$ 30 mil", 30000]] },
+  { id:"celular", titulo:"Quanto custou o celular que você está usando?", rotulo:"Celular", opcoes:[
+    ["Até R$ 3 mil", 1500], ["Entre R$ 3 mil e R$ 6 mil", 4500], ["Entre R$ 6 mil e R$ 10 mil", 8000], ["Acima de R$ 10 mil", 12000]] },
+  { id:"casa", titulo:"Quanto você gastou com a sua casa nos últimos 12 meses?", rotulo:"Compras para a casa",
+    dica:"Some TV, computador, móveis, decoração, itens de cozinha e outros equipamentos.", opcoes:[
+    ["Não gastei", 0], ["Até R$ 5 mil", 2500], ["Entre R$ 5 mil e R$ 10 mil", 7500], ["Entre R$ 10 mil e R$ 20 mil", 15000],
+    ["Entre R$ 20 mil e R$ 30 mil", 25000], ["Acima de R$ 30 mil", 30000]] }
+];
+/* ======================================================== */
+
+const milhasCartao = mensal => mensal / DOLAR * PONTOS_POR_DOLAR * 12 * BONUS;
+const milhasCompra = valor => valor * PONTOS_POR_REAL * BONUS;
+
+function calcular(v){
+  const partes = { gasto:milhasCartao(v.gasto), celular:milhasCompra(v.celular), casa:milhasCompra(v.casa) };
+  const total = partes.gasto + partes.celular + partes.casa;
+  return { partes, total, reais: total / 1000 * MILHEIRO };
+}
+
+const resp = {};              // id da pergunta -> índice da opção
+const lead = { nome:"", telefone:"" };
+let pos = -1;                 // -1 início · 0 a 2 perguntas · 3 contato · 4 resultado
+let travado = false;
+const CONTATO = PERGUNTAS.length, FIM = CONTATO + 1;
+const stage = document.getElementById("stage");
+const $ = s => stage.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mil = n => Math.round(n / 1000).toLocaleString("pt-BR") + " mil";
+const reais = n => "R$ " + (Math.round(n / 100) * 100).toLocaleString("pt-BR");
+const valores = () => Object.fromEntries(PERGUNTAS.map(p => [p.id, p.opcoes[resp[p.id]][1]]));
+
+function destino(total){
+  if (total < 100000) return "Ou passagens aéreas pelo Brasil e pela América do Sul, economizando até 80% nas emissões.";
+  if (total < 250000) return "Ou passagens aéreas para as Américas e a Europa, economizando até 80% nas emissões.";
+  return "Ou passagens aéreas para as Américas, Europa, África e até mesmo Ásia, economizando até 80% nas emissões.";
+}
+
+function ir(n){ pos = n; render(); window.scrollTo(0, 0); }
+
+function render(){
+  document.getElementById("bar").style.width = Math.max(0, Math.min(pos, CONTATO + 1)) / FIM * 100 + "%";
+  document.getElementById("counter").textContent = pos >= 0 && pos < CONTATO ? `${pos + 1} de ${CONTATO}` : "";
+  let h;
+  if (pos === -1) h = `
+    <img class="banner" src="../banner.jpg" alt="Investimentos e Finanças · Matêus Samora">
+    <h1>Quantas milhas você já deixou de ganhar?</h1>
+    <p>Cartão, celular, coisas para a casa: tudo isso poderia ter virado milhas. Responda 3 perguntas e veja quanto, em milhas e em reais.</p>
+    <button class="btn" id="go">Calcular minhas milhas</button>`;
+  else if (pos < CONTATO){
+    const p = PERGUNTAS[pos];
+    h = `<h2 tabindex="-1">${p.titulo}</h2>${p.dica ? `<p class="hint">${p.dica}</p>` : ""}
+      <div class="options">${p.opcoes.map((o, i) => `<button class="opt${resp[p.id] === i ? " selected" : ""}" data-i="${i}" aria-pressed="${resp[p.id] === i}"><b>${"ABCDEF"[i]}</b>${o[0]}</button>`).join("")}</div>
+      <button class="link back" id="back">Voltar</button>`;
+  } else if (pos === CONTATO) h = `
+    <h2 tabindex="-1">Seu resultado está pronto</h2>
+    <p class="hint">Diga para quem é o cálculo e veja agora quantas milhas os seus gastos poderiam ter gerado.</p>
+    <form id="form" novalidate>
+      <label for="nome">Seu nome</label>
+      <input id="nome" autocomplete="name" maxlength="100" placeholder="Como posso te chamar?" value="${esc(lead.nome)}" aria-describedby="eNome">
+      <div class="error" id="eNome" role="alert"></div>
+      <label for="tel">Seu WhatsApp com DDD</label>
+      <input id="tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="25" placeholder="(11) 91234-5678" value="${esc(lead.telefone)}" aria-describedby="eTel">
+      <div class="error" id="eTel" role="alert"></div>
+      <button class="btn" id="go">Ver meu resultado</button>
+      <p class="legal">Ao continuar, você autoriza o Matêus Samora e a equipe dele a falar com você pelo WhatsApp sobre este resultado.</p>
+    </form>
+    <button class="link back" id="back">Voltar</button>`;
+  else {
+    const r = calcular(valores());
+    const share = `Descobri que meus gastos poderiam ter gerado ${mil(r.total)} milhas. Calcula o seu: ${LINK_CALCULADORA}`;
+    h = `<h2 tabindex="-1">${esc(lead.nome.split(/\s+/)[0])}, seus gastos poderiam ter gerado</h2>
+      <div class="miles">${mil(r.total)}</div><p>milhas</p>
+      <p class="worth">Isso equivale a cerca de <strong>${reais(r.reais)}</strong></p>
+      <p style="margin-top:8px">${destino(r.total)}</p>
+      <div class="rows">${PERGUNTAS.map(p => `<div><span>${p.rotulo}</span><b>${r.partes[p.id] ? mil(r.partes[p.id]) : "0"} milhas</b></div>`).join("")}</div>
+      <p class="next">Quer que os próximos 12 meses sejam diferentes?</p>
+      <p>Na mentoria, o Matêus te mostra como transformar os gastos que você já tem em milhas. Preencha a aplicação para ele conhecer o seu momento.</p>
+      <a class="btn" href="${LINK_MENTORIA}">Quero aplicar para a mentoria</a>
+      <a class="link" href="https://wa.me/?text=${encodeURIComponent(share)}" target="_blank" rel="noopener">Enviar a calculadora para um amigo</a>
+      <p class="legal">Estimativa feita com o valor médio de cada faixa, 4 pontos por dólar no cartão (dólar a R$ 5,50), 5 pontos por real nas compras, 90% de bônus na transferência e milheiro a R$ 18,50. O resultado real depende do cartão, das promoções e do momento da emissão.</p>`;
+  }
+  stage.innerHTML = `<section class="step">${h}</section>`;
+  if (pos >= 0) $("h2").focus({ preventScroll:true });
+  if ($("#back")) $("#back").onclick = () => { if (!travado) ir(pos - 1); };
+  if (pos === -1) $("#go").onclick = () => ir(0);
+  stage.querySelectorAll(".opt").forEach(b => b.onclick = () => escolher(b));
+  if (pos === CONTATO){
+    $("#tel").addEventListener("input", mascara);
+    $("#form").onsubmit = e => { e.preventDefault(); enviar(); };
+  }
+}
+
+function escolher(b){
+  if (travado) return;       // evita que toque duplo responda a próxima pergunta
+  travado = true;
+  resp[PERGUNTAS[pos].id] = +b.dataset.i;
+  stage.querySelectorAll(".opt").forEach(x => { x.classList.toggle("selected", x === b); x.setAttribute("aria-pressed", x === b); });
+  setTimeout(() => { travado = false; ir(pos + 1); }, 260);
+}
+
+function mascara(e){
+  const v = e.target.value;
+  if (v.trim().startsWith("+")) return;   // número internacional: deixa livre
+  let d = v.replace(/\D/g, "").replace(/^0+/, "");
+  if (d.length > 11 && d.startsWith("55")) d = d.slice(2);
+  d = d.slice(0, 11);
+  let out = d;
+  if (d.length > 2) out = `(${d.slice(0,2)}) ${d.slice(2)}`;
+  if (d.length > 7) out = `(${d.slice(0,2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}`;
+  e.target.value = out;
+}
+
+const DDDS = "11 12 13 14 15 16 17 18 19 21 22 24 27 28 31 32 33 34 35 37 38 41 42 43 44 45 46 47 48 49 51 53 54 55 61 62 63 64 65 66 67 68 69 71 73 74 75 77 79 81 82 83 84 85 86 87 88 89 91 92 93 94 95 96 97 98 99".split(" ");
+function erroTelefone(v){
+  const d = v.replace(/\D/g, "");
+  if (v.startsWith("+")) return d.length >= 8 && d.length <= 15 ? "" : "Confira o número com o código do país.";
+  if (d.length < 10) return "Informe o número com DDD.";
+  if (!DDDS.includes(d.slice(0, 2))) return `O DDD ${d.slice(0, 2)} não existe. Confira o número.`;
+  if (d.length === 10) return "Faltou o 9 do celular? O número precisa ter 11 dígitos com o DDD.";
+  if (d[2] !== "9" || /^(\d)\1+$/.test(d.slice(2))) return "Confira o número do celular.";
+  return "";
+}
+
+function enviar(){
+  if (travado) return;
+  lead.nome = $("#nome").value.trim();
+  lead.telefone = $("#tel").value.trim();
+  const eN = lead.nome.length >= 2 ? "" : "Informe o seu nome.", eT = erroTelefone(lead.telefone);
+  $("#eNome").textContent = eN; $("#eTel").textContent = eT;
+  $("#nome").setAttribute("aria-invalid", !!eN); $("#tel").setAttribute("aria-invalid", !!eT);
+  if (eN || eT) return (eN ? $("#nome") : $("#tel")).focus();
+
+  travado = true;
+  const btn = $("#go");
+  btn.disabled = true; btn.textContent = "Calculando...";
+  const r = calcular(valores());
+  const dados = { formulario:"calculadora", nome:lead.nome, telefone:lead.telefone };
+  PERGUNTAS.forEach(p => dados[p.id] = p.opcoes[resp[p.id]][0]);
+  dados.milhas = Math.round(r.total);
+  dados.reais = Math.round(r.reais);
+  // Colunas do formulário da mentoria: garantem o lead completo mesmo antes de o Code.gs novo ser publicado.
+  dados.origem = "Calculadora de milhas";
+  dados.codigo = `Cartão: ${dados.gasto} | Celular: ${dados.celular} | Casa: ${dados.casa} | ${mil(r.total)} milhas (${reais(r.reais)})`;
+
+  const ok = () => { travado = false; ir(FIM); };
+  const falhou = () => {
+    travado = false; btn.disabled = false; btn.textContent = "Tentar novamente";
+    $("#eTel").textContent = "Não foi possível enviar agora. Verifique sua conexão e tente de novo.";
+  };
+  if (["localhost", "127.0.0.1"].includes(location.hostname)){   // teste local não grava na planilha
+    console.log("Teste local, não enviado:", JSON.stringify(dados));
+    return setTimeout(ok, 300);
+  }
+  fetch(SCRIPT_URL, { method:"POST", mode:"no-cors", body:new URLSearchParams(dados) }).then(ok).catch(falhou);
+}
+
+render();
+</script>
+</body>
+</html>
