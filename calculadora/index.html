@@ -114,7 +114,7 @@ const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzW7vg26hq94xUO04iCD
 const LINK_MENTORIA = "../";   // formulário, no mesmo site da calculadora
 const LINK_CALCULADORA = location.origin + location.pathname.replace(/index\.html$/, "");
 
-const DOLAR = 5.5;            // R$ por dólar
+let DOLAR = 5.5;              // R$ por dólar: reserva, o valor real vem do Google Finance (planilha do Raio-X, Resumo!B10)
 const PONTOS_POR_DOLAR = 4;   // cartão
 const PONTOS_POR_REAL = 5;    // compras (celular e casa)
 const BONUS = 1.9;            // transferência com 90% de bônus
@@ -268,7 +268,7 @@ function render(){
         <a class="btn gold" href="${LINK_MENTORIA}">Quero aplicar para a mentoria</a>
         <a class="link" href="https://wa.me/?text=${encodeURIComponent(share)}" target="_blank" rel="noopener">Desafiar um amigo no WhatsApp</a>
       </div>
-      <p class="legal">Estimativa feita com o valor médio de cada faixa, 4 pontos por dólar no cartão (dólar a R$ 5,50), 5 pontos por real nas compras, 90% de bônus na transferência e milheiro a R$ 18,50. O resultado real depende do cartão, das promoções e do momento da emissão.</p>`;
+      <p class="legal">Estimativa feita com o valor médio de cada faixa, 4 pontos por dólar no cartão (dólar a ${DOLAR.toLocaleString("pt-BR", { style:"currency", currency:"BRL" })}), 5 pontos por real nas compras, 90% de bônus na transferência e milheiro a R$ 18,50. O resultado real depende do cartão, das promoções e do momento da emissão.</p>`;
   }
   stage.innerHTML = `<section class="step">${h}</section>`;
   if (pos >= 0) $("h2").focus({ preventScroll:true });
@@ -348,6 +348,18 @@ function enviar(){
   }
   fetch(SCRIPT_URL, { method:"POST", mode:"no-cors", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:JSON.stringify(dados) }).then(ok).catch(falhou);
 }
+
+// Dólar do dia, da mesma fonte do quiz Raio-X do Cartão. Se não responder, usa a última cotação guardada ou a reserva.
+(function dolarDoDia(){
+  const valido = v => v > 2 && v < 15;
+  try { const g = +localStorage.getItem("calc_dolar"); if (valido(g)) DOLAR = g; } catch (e) {}
+  fetch(SCRIPT_URL + "?acao=dolar").then(r => r.json()).then(j => {
+    const v = +j.dolar;
+    if (!valido(v)) return;
+    try { localStorage.setItem("calc_dolar", v); } catch (e) {}
+    if (!travado && pos < FIM) DOLAR = v;   // não muda a conta depois do envio
+  }).catch(() => {});
+})();
 
 render();
 </script>
