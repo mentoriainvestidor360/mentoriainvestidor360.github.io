@@ -109,7 +109,8 @@
 
 <script>
 /* ===================== CONFIGURAÇÃO ===================== */
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwBTUZKdzz37thv2MXBlX6YepYpFkYzHfyj5dEFcF9YRVOVpkixkctEhzc_BGf8UCYG/exec";
+// Planilha "Raio-X do Cartão: Leads" (mesma do quiz Raio-X do Cartão). O script dela grava pelo nome da coluna.
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzW7vg26hq94xUO04iCDN4L3mwuyEH1Ayds0AtcMl_c9iL9RsuOu_eCI9H-Y0l0OsxPTw/exec";
 const LINK_MENTORIA = "../";   // formulário, no mesmo site da calculadora
 const LINK_CALCULADORA = location.origin + location.pathname.replace(/index\.html$/, "");
 
@@ -132,6 +133,9 @@ const PERGUNTAS = [
     ["Não gastei", 0], ["Até R$ 5 mil", 2500], ["Entre R$ 5 mil e R$ 10 mil", 7500], ["Entre R$ 10 mil e R$ 20 mil", 15000],
     ["Entre R$ 20 mil e R$ 30 mil", 25000], ["Acima de R$ 30 mil", 30000]] }
 ];
+// Classificação do lead por faixa de gasto (mesmos cortes da planilha: Quente a partir de R$ 15 mil, Morno a partir de R$ 5 mil).
+// A faixa de R$ 10 a 20 mil fica como Morno, porque não dá para garantir que a pessoa passa de R$ 15 mil.
+const CLASSES = ["Base", "Morno", "Morno", "Quente", "Quente"];
 /* ======================================================== */
 
 const milhasCartao = mensal => mensal / DOLAR * PONTOS_POR_DOLAR * 12 * BONUS;
@@ -321,13 +325,17 @@ function enviar(){
   const btn = $("#go");
   btn.disabled = true; btn.textContent = "Revelando...";
   const r = calcular(valores());
-  const dados = { formulario:"calculadora", nome:lead.nome, telefone:lead.telefone };
-  PERGUNTAS.forEach(p => dados[p.id] = p.opcoes[resp[p.id]][0]);
-  dados.milhas = Math.round(r.total);
-  dados.reais = Math.round(r.reais);
-  // Colunas do formulário da mentoria: garantem o lead completo mesmo antes de o Code.gs novo ser publicado.
-  dados.origem = "Calculadora de milhas";
-  dados.codigo = `Cartão: ${dados.gasto} | Celular: ${dados.celular} | Casa: ${dados.casa} | ${mil(r.total)} milhas (${reais(r.reais)})`;
+  const faixa = id => PERGUNTAS.find(p => p.id === id).opcoes[resp[id]][0];
+  const tel = lead.telefone.startsWith("+") ? lead.telefone : "+55 " + lead.telefone;
+  const dados = {
+    "Data/hora": new Date().toLocaleString("pt-BR", { timeZone:"America/Sao_Paulo" }),
+    "Nome": lead.nome, "WhatsApp": tel,
+    "Gasto mensal (R$)": faixa("gasto"),
+    "Perda anual estimada (R$)": Math.round(r.reais),
+    "Classificação": CLASSES[resp.gasto],
+    "Motivo da classificação": `cartão: ${faixa("gasto")}/mês | celular: ${faixa("celular")} | casa: ${faixa("casa")} | ${mil(r.total)} milhas`,
+    "Status do contato": "Novo", "Origem": "Calculadora de milhas", "Consentimento": "Sim"
+  };
 
   const ok = () => { travado = false; ir(FIM); };
   const falhou = () => {
@@ -338,7 +346,7 @@ function enviar(){
     console.log("Teste local, não enviado:", JSON.stringify(dados));
     return setTimeout(ok, 300);
   }
-  fetch(SCRIPT_URL, { method:"POST", mode:"no-cors", body:new URLSearchParams(dados) }).then(ok).catch(falhou);
+  fetch(SCRIPT_URL, { method:"POST", mode:"no-cors", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:JSON.stringify(dados) }).then(ok).catch(falhou);
 }
 
 render();
